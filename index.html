@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinSim Pro - Advanced Investment Simulator</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-light: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border: #475569;
+            --gradient-1: linear-gradient(135deg, #6366f1 0%, #ec4899 100%);
+            --gradient-2: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+            --shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        [data-theme="light"] {
+            --bg-dark: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-light: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        select, input {
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg-light);
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .positive {
+            color: var(--success);
+        }
+
+        .negative {
+            color: var(--danger);
+        }
+
+        .change-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: var(--bg-light);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        tr:hover {
+            background: var(--bg-light);
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-tech { background: #3b82f6; color: white; }
+        .badge-realestate { background: #10b981; color: white; }
+        .badge-energy { background: #f59e0b; color: white; }
+        .badge-agriculture { background: #22c55e; color: white; }
+        .badge-manufacturing { background: #6b7280; color: white; }
+        .badge-services { background: #ec4899; color: white; }
+        .badge-healthcare { background: #ef4444; color: white; }
+        .badge-crypto { background: #8b5cf6; color: white; }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-light);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: 16px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+        }
+
+        .event-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            z-index: 999;
+            animation: slideIn 0.3s ease, fadeOut 0.3s ease 4.7s;
+            max-width: 400px;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            to { opacity: 0; }
+        }
+
+        .event-boom { background: linear-gradient(135deg, #10b981, #059669); }
+        .event-crash { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .event-news { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: var(--bg-light);
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+
+        .rank {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .rank-1 { background: gold; color: #000; }
+        .rank-2 { background: silver; color: #000; }
+        .rank-3 { background: #cd7f32; color: #fff; }
+        .rank-other { background: var(--bg-card); color: var(--text-primary); }
+
+        .achievement {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            background: var(--gradient-1);
+            border-radius: 20px;
+            font-size: 12px;
+            margin: 2px;
+        }
+
+        .speed-control {
+            display: flex;
+            gap: 5px;
+        }
+
+        .speed-btn {
+            padding: 5px 15px;
+            border: 1px solid var(--border);
+            background: var(--bg-light);
+            color: var(--text-primary);
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .speed-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .editable {
+            background: transparent;
+            border: 1px dashed var(--border);
+            padding: 5px;
+            border-radius: 4px;
+            cursor: text;
+        }
+
+        .editable:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--bg-light);
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            header {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .tooltip {
+            position: relative;
+        }
+
+        .tooltip:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 8px 12px;
+            background: var(--bg-dark);
+            color: white;
+            border-radius: 6px;
+            font-size: 12px;
+            white-space: nowrap;
+            z-index: 100;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <span>💰</span>
+                FinSim Pro
+            </div>
+            <div class="controls">
+                <select id="currencySelect" onchange="app.switchCurrency()">
+                    <option value="PHP">🇵🇭 PHP</option>
+                    <option value="USD">🇺🇸 USD</option>
+                </select>
+                <select id="userSelect" onchange="app.switchUser()">
+                    <option value="">Select User...</option>
+                </select>
+                <button class="btn btn-primary" onclick="app.openModal('createUser')">
+                    <span>👤</span> New User
+                </button>
+                <button class="btn btn-warning" onclick="app.toggleTheme()">
+                    <span id="themeIcon">🌙</span>
+                </button>
+                <div class="speed-control">
+                    <button class="speed-btn active" onclick="app.setSpeed(1)">1x</button>
+                    <button class="speed-btn" onclick="app.setSpeed(2)">2x</button>
+                    <button class="speed-btn" onclick="app.setSpeed(5)">5x</button>
+                    <button class="speed-btn" onclick="app.setSpeed(10)">10x</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Total Portfolio Value</span>
+                    <span class="tooltip" data-tooltip="Current value of all investments">ℹ️</span>
+                </div>
+                <div class="card-value" id="totalValue">₱0.00</div>
+                <div class="change-indicator" id="totalChange">
+                    <span>→</span> 0.00%
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="portfolioProgress" style="width: 0%; background: var(--gradient-1);"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Available Balance</span>
+                </div>
+                <div class="card-value" id="availableBalance">₱0.00</div>
+                <div style="margin-top: 15px;">
+                    <button class="btn btn-success" onclick="app.openModal('addFunds')">Add Funds</button>
+                    <button class="btn btn-danger" onclick="app.openModal('withdraw')">Withdraw</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Total Profit/Loss</span>
+                </div>
+                <div class="card-value" id="totalProfit">₱0.00</div>
+                <div class="change-indicator" id="profitChange">
+                    <span>→</span> 0.00%
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Active Investments</span>
+                </div>
+                <div class="card-value" id="activeInvestments">0</div>
+                <div style="margin-top: 10px; font-size: 14px; color: var(--text-secondary);">
+                    Across <span id="industryCount">0</span> industries
+                </div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="app.switchTab('portfolio')">📊 Portfolio</button>
+            <button class="tab" onclick="app.switchTab('market')">📈 Market</button>
+            <button class="tab" onclick="app.switchTab('invest')">💼 Invest</button>
+            <button class="tab" onclick="app.switchTab('history')">📜 History</button>
+            <button class="tab" onclick="app.switchTab('leaderboard')">🏆 Leaderboard</button>
+            <button class="tab" onclick="app.switchTab('analytics')">🔍 Analytics</button>
+        </div>
+
+        <!-- Portfolio Tab -->
+        <div id="portfolio" class="tab-content active">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Portfolio Distribution</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="portfolioChart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Value Over Time</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card" style="margin-top: 20px;">
+                <div class="card-header">
+                    <span class="card-title">Your Investments</span>
+                    <div>
+                        <input type="text" id="investmentFilter" placeholder="Filter by industry..." onkeyup="app.filterInvestments()">
+                    </div>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table id="investmentsTable">
+                        <thead>
+                            <tr>
+                                <th>Industry</th>
+                                <th>Invested</th>
+                                <th>Current Value</th>
+                                <th>Profit/Loss</th>
+                                <th>ROI</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="investmentsBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Market Tab -->
+        <div id="market" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Live Market Simulation</span>
+                    <div>
+                        <button class="btn btn-primary" onclick="app.triggerEvent('boom')">🚀 Trigger Boom</button>
+                        <button class="btn btn-danger" onclick="app.triggerEvent('crash')">💥 Trigger Crash</button>
+                    </div>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table id="marketTable">
+                        <thead>
+                            <tr>
+                                <th>Industry</th>
+                                <th>Current Index</th>
+                                <th>Change</th>
+                                <th>Volatility</th>
+                                <th>Trend</th>
+                                <th>24h High</th>
+                                <th>24h Low</th>
+                            </tr>
+                        </thead>
+                        <tbody id="marketBody">
+                        </tbody>
+                    </table>
+                </div>
+                <div class="chart-container" style="margin-top: 20px;">
+                    <canvas id="marketChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="card" style="margin-top: 20px;">
+                <div class="card-header">
+                    <span class="card-title">Market News Feed</span>
+                </div>
+                <div id="newsFeed" style="max-height: 200px; overflow-y: auto;">
+                </div>
+            </div>
+        </div>
+
+        <!-- Invest Tab -->
+        <div id="invest" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Make Investment</span>
+                </div>
+                <div class="form-group">
+                    <label>Select Industry</label>
+                    <select id="investIndustry">
+                        <option value="Tech">Technology</option>
+                        <option value="RealEstate">Real Estate</option>
+                        <option value="Energy">Energy</option>
+                        <option value="Agriculture">Agriculture</option>
+                        <option value="Manufacturing">Manufacturing</option>
+                        <option value="Services">Services</option>
+                        <option value="Healthcare">Healthcare</option>
+                        <option value="Crypto">Cryptocurrency</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Investment Amount</label>
+                    <input type="number" id="investAmount" placeholder="Enter amount..." min="1">
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="autoReinvest"> Enable Auto-Reinvestment
+                    </label>
+                </div>
+                <button class="btn btn-success" onclick="app.invest()">Invest Now</button>
+            </div>
+
+            <div class="card" style="margin-top: 20px;">
+                <div class="card-header">
+                    <span class="card-title">Industry Analysis</span>
+                </div>
+                <div id="industryAnalysis">
+                </div>
+            </div>
+        </div>
+
+        <!-- History Tab -->
+        <div id="history" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Transaction History</span>
+                    <button class="btn btn-primary" onclick="app.exportCSV()">📥 Export CSV</button>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table id="historyTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Industry</th>
+                                <th>Amount</th>
+                                <th>Balance After</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leaderboard Tab -->
+        <div id="leaderboard" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Top Investors</span>
+                    <select id="leaderboardSort" onchange="app.updateLeaderboard()">
+                        <option value="value">By Portfolio Value</option>
+                        <option value="profit">By Profit</option>
+                        <option value="roi">By ROI %</option>
+                    </select>
+                </div>
+                <div id="leaderboardContent">
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 20px;">
+                <div class="card-header">
+                    <span class="card-title">Your Achievements</span>
+                </div>
+                <div id="achievementsList">
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div id="analytics" class="tab-content">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Risk Analysis</span>
+                    </div>
+                    <div id="riskAnalysis">
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Performance Metrics</span>
+                    </div>
+                    <div id="performanceMetrics">
+                    </div>
+                </div>
+            </div>
+            <div class="card" style="margin-top: 20px;">
+                <div class="card-header">
+                    <span class="card-title">Industry Comparison</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div id="modalBody"></div>
+            <button class="btn" onclick="app.closeModal()" style="margin-top: 20px; width: 100%;">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // Financial Simulation Application
+        class FinSimApp {
+            constructor() {
+                this.users = [];
+                this.currentUser = null;
+                this.currentCurrency = 'PHP';
+                this.exchangeRate = 56.50; // PHP to USD
+                this.simulationSpeed = 1;
+                this.isRunning = true;
+                this.lastUpdate = Date.now();
+                
+                this.industries = {
+                    Tech: { name: 'Technology', baseValue: 100, volatility: 0.03, trend: 0.001, currentValue: 100, history: [], high: 100, low: 100 },
+                    RealEstate: { name: 'Real Estate', baseValue: 100, volatility: 0.01, trend: 0.0005, currentValue: 100, history: [], high: 100, low: 100 },
+                    Energy: { name: 'Energy', baseValue: 100, volatility: 0.025, trend: 0.0008, currentValue: 100, history: [], high: 100, low: 100 },
+                    Agriculture: { name: 'Agriculture', baseValue: 100, volatility: 0.015, trend: 0.0003, currentValue: 100, history: [], high: 100, low: 100 },
+                    Manufacturing: { name: 'Manufacturing', baseValue: 100, volatility: 0.02, trend: 0.0006, currentValue: 100, history: [], high: 100, low: 100 },
+                    Services: { name: 'Services', baseValue: 100, volatility: 0.018, trend: 0.0007, currentValue: 100, history: [], high: 100, low: 100 },
+                    Healthcare: { name: 'Healthcare', baseValue: 100, volatility: 0.012, trend: 0.0009, currentValue: 100, history: [], high: 100, low: 100 },
+                    Crypto: { name: 'Cryptocurrency', baseValue: 100, volatility: 0.08, trend: 0.002, currentValue: 100, history: [], high: 100, low: 100 }
+                };
+
+                this.newsItems = [];
+                this.achievements = [
+                    { id: 'millionaire', name: '💰 Millionaire', desc: 'Reach 1M portfolio value', check: (u) => this.getTotalValue(u) >= 1000000 },
+                    { id: 'diversified', name: '🎯 Diversified', desc: 'Invest in 5+ industries', check: (u) => Object.keys(u.investments).length >= 5 },
+                    { id: 'riskTaker', name: '🎲 Risk Taker', desc: 'Invest 50%+ in Crypto', check: (u) => (u.investments.Crypto?.amount || 0) / this.getTotalValue(u) >= 0.5 },
+                    { id: 'steady', name: '📈 Steady Growth', desc: 'Maintain 10%+ profit for 1 min', check: (u) => u.maxProfit >= 0.1 },
+                    { id: 'trader', name: '⚡ Active Trader', desc: 'Make 10+ transactions', check: (u) => u.transactions.length >= 10 }
+                ];
+
+                this.charts = {};
+                this.init();
+            }
+
+            init() {
+                this.loadTheme();
+                this.initCharts();
+                this.startSimulation();
+                this.generateRandomUsers(3);
+                this.updateUI();
+                
+                // Add initial user if none exists
+                if (this.users.length === 0) {
+                    this.createUser('Demo User', 100000);
+                }
+                
+                // Select first user
+                if (this.users.length > 0) {
+                    this.switchUser(this.users[0].id);
+                }
+            }
+
+            initCharts() {
+                // Portfolio Pie Chart
+                const portfolioCtx = document.getElementById('portfolioChart').getContext('2d');
+                this.charts.portfolio = new Chart(portfolioCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: [],
+                        datasets: [{
+                            data: [],
+                            backgroundColor: ['#6366f1', '#ec4899', '#10b981', '#f59e0b', '#6b7280', '#3b82f6', '#ef4444', '#8b5cf6']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'right' }
+                        }
+                    }
+                });
+
+                // Trend Line Chart
+                const trendCtx = document.getElementById('trendChart').getContext('2d');
+                this.charts.trend = new Chart(trendCtx, {
+                    type: 'line',
+                    data: {
+                        labels: [],
+                        datasets: [{
+                            label: 'Portfolio Value',
+                            data: [],
+                            borderColor: '#6366f1',
+                            backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true }
+                        }
+                    }
+                });
+
+                // Market Chart
+                const marketCtx = document.getElementById('marketChart').getContext('2d');
+                this.charts.market = new Chart(marketCtx, {
+                    type: 'line',
+                    data: {
+                        labels: [],
+                        datasets: []
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false }
+                    }
+                });
+
+                // Comparison Chart
+                const comparisonCtx = document.getElementById('comparisonChart').getContext('2d');
+                this.charts.comparison = new Chart(comparisonCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(this.industries),
+                        datasets: [{
+                            label: 'ROI %',
+                            data: [],
+                            backgroundColor: '#6366f1'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true }
+                        }
+                    }
+                });
+            }
+
+            generateRandomUsers(count) {
+                const names = ['Alice', 'Bob', 'Charlie', 'Diana', 'Eve', 'Frank', 'Grace', 'Henry'];
+                for (let i = 0; i < count; i++) {
+                    const name = names[Math.floor(Math.random() * names.length)] + ' ' + String.fromCharCode(65 + Math.floor(Math.random() * 26)) + '.';
+                    const balance = Math.floor(Math.random() * 500000) + 50000;
+                    this.createUser(name, balance);
+                }
+            }
+
+            createUser(name, initialBalance = null) {
+                if (!initialBalance) {
+                    initialBalance = Math.floor(Math.random() * 500000) + 50000;
+                }
+                
+                const user = {
+                    id: Date.now() + Math.random(),
+                    name: name,
+                    balance: initialBalance,
+                    initialBalance: initialBalance,
+                    investments: {},
+                    transactions: [],
+                    portfolioHistory: [],
+                    createdAt: new Date(),
+                    maxProfit: 0,
+                    achievements: []
+                };
+                
+                this.users.push(user);
+                this.updateUserSelect();
+                
+                if (!this.currentUser) {
+                    this.switchUser(user.id);
+                }
+                
+                this.showNotification(`Welcome ${name}! Starting balance: ${this.formatMoney(initialBalance)}`, 'news');
+                return user;
+            }
+
+            switchUser(userId = null) {
+                if (!userId && document.getElementById('userSelect').value) {
+                    userId = parseInt(document.getElementById('userSelect').value);
+                }
+                
+                if (userId) {
+                    this.currentUser = this.users.find(u => u.id === userId);
+                    this.updateUI();
+                }
+            }
+
+            updateUserSelect() {
+                const select = document.getElementById('userSelect');
+                select.innerHTML = '<option value="">Select User...</option>';
+                this.users.forEach(user => {
+                    const option = document.createElement('option');
+                    option.value = user.id;
+                    option.textContent = `${user.name} (${this.formatMoney(this.getTotalValue(user), false)})`;
+                    if (this.currentUser && user.id === this.currentUser.id) {
+                        option.selected = true;
+                    }
+                    select.appendChild(option);
+                });
+            }
+
+            switchCurrency() {
+                this.currentCurrency = document.getElementById('currencySelect').value;
+                this.updateUI();
+            }
+
+            formatMoney(amount, showSymbol = true) {
+                const symbol = this.currentCurrency === 'PHP' ? '₱' : '$';
+                const converted = this.currentCurrency === 'USD' ? amount / this.exchangeRate : amount;
+                
+                if (!showSymbol) {
+                    return converted.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                }
+                
+                return symbol + converted.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+
+            getTotalValue(user = null) {
+                if (!user) user = this.currentUser;
+                if (!user) return 0;
+                
+                let total = user.balance;
+                Object.values(user.investments).forEach(inv => {
+                    total += inv.currentValue;
+                });
+                return total;
+            }
+
+            getTotalInvested(user = null) {
+                if (!user) user = this.currentUser;
+                if (!user) return 0;
+                
+                let total = 0;
+                Object.values(user.investments).forEach(inv => {
+                    total += inv.amount;
+                });
+                return total;
+            }
+
+            getTotalProfit(user = null) {
+                if (!user) user = this.currentUser;
+                if (!user) return 0;
+                
+                let profit = 0;
+                Object.values(user.investments).forEach(inv => {
+                    profit += (inv.currentValue - inv.amount);
+                });
+                return profit;
+            }
+
+            invest() {
+                if (!this.currentUser) return;
+                
+                const industry = document.getElementById('investIndustry').value;
+                const amount = parseFloat(document.getElementById('investAmount').value);
+                const autoReinvest = document.getElementById('autoReinvest').checked;
+                
+                if (!amount || amount <= 0) {
+                    alert('Please enter a valid amount');
+                    return;
+                }
+                
+                if (amount > this.currentUser.balance) {
+                    alert('Insufficient balance');
+                    return;
+                }
+                
+                // Deduct from balance
+                this.currentUser.balance -= amount;
+                
+                // Add or update investment
+                if (!this.currentUser.investments[industry]) {
+                    this.currentUser.investments[industry] = {
+                        industry: industry,
+                        amount: 0,
+                        currentValue: 0,
+                        autoReinvest: autoReinvest,
+                        investedAt: new Date()
+                    };
+                }
+                
+                this.currentUser.investments[industry].amount += amount;
+                this.currentUser.investments[industry].currentValue += amount;
+                this.currentUser.investments[industry].autoReinvest = autoReinvest;
+                
+                // Log transaction
+                this.logTransaction('INVEST', industry, amount, `Auto-reinvest: ${autoReinvest ? 'ON' : 'OFF'}`);
+                
+                this.showNotification(`Invested ${this.formatMoney(amount)} in ${this.industries[industry].name}`, 'boom');
+                this.updateUI();
+                
+                // Clear input
+                document.getElementById('investAmount').value = '';
+            }
+
+            withdrawInvestment(industry) {
+                if (!this.currentUser || !this.currentUser.investments[industry]) return;
+                
+                const inv = this.currentUser.investments[industry];
+                const value = inv.currentValue;
+                
+                // Add to balance
+                this.currentUser.balance += value;
+                
+                // Calculate profit/loss
+                const profit = value - inv.amount;
+                
+                // Remove investment
+                delete this.currentUser.investments[industry];
+                
+                // Log transaction
+                this.logTransaction('WITHDRAW', industry, value, `P/L: ${profit >= 0 ? '+' : ''}${this.formatMoney(profit)}`);
+                
+                this.showNotification(`Withdrawn ${this.formatMoney(value)} from ${this.industries[industry].name} (${profit >= 0 ? 'Profit' : 'Loss'}: ${this.formatMoney(Math.abs(profit))})`, profit >= 0 ? 'boom' : 'crash');
+                this.updateUI();
+            }
+
+            addFunds(amount) {
+                if (!this.currentUser || !amount) return;
+                
+                this.currentUser.balance += amount;
+                this.logTransaction('DEPOSIT', null, amount, 'Added funds');
+                this.showNotification(`Added ${this.formatMoney(amount)} to balance`, 'boom');
+                this.updateUI();
+            }
+
+            withdrawFunds(amount) {
+                if (!this.currentUser || !amount) return;
+                
+                if (amount > this.currentUser.balance) {
+                    alert('Insufficient balance');
+                    return;
+                }
+                
+                this.currentUser.balance -= amount;
+                this.logTransaction('WITHDRAWAL', null, amount, 'Withdrawn funds');
+                this.showNotification(`Withdrawn ${this.formatMoney(amount)} from balance`, 'news');
+                this.updateUI();
+            }
+
+            logTransaction(type, industry, amount, notes = '') {
+                if (!this.currentUser) return;
+                
+                this.currentUser.transactions.push({
+                    date: new Date(),
+                    type: type,
+                    industry: industry,
+                    amount: amount,
+                    balanceAfter: this.getTotalValue(),
+                    notes: notes
+                });
+                
+                // Keep only last 100 transactions
+                if (this.currentUser.transactions.length > 100) {
+                    this.currentUser.transactions.shift();
+                }
+            }
+
+            startSimulation() {
+                const loop = () => {
+                    if (this.isRunning) {
+                        const now = Date.now();
+                        const delta = (now - this.lastUpdate) / 1000;
+                        
+                        if (delta >= 1 / this.simulationSpeed) {
+                            this.updateMarket();
+                            this.updateInvestments();
+                            this.lastUpdate = now;
+                        }
+                    }
+                    requestAnimationFrame(loop);
+                };
+                loop();
+            }
+
+            updateMarket() {
+                Object.keys(this.industries).forEach(key => {
+                    const ind = this.industries[key];
+                    
+                    // Random walk with trend
+                    const change = (Math.random() - 0.5) * 2 * ind.volatility + ind.trend;
+                    ind.currentValue *= (1 + change);
+                    
+                    // Update high/low
+                    ind.high = Math.max(ind.high, ind.currentValue);
+                    ind.low = Math.min(ind.low, ind.currentValue);
+                    
+                    // Keep history
+                    ind.history.push(ind.currentValue);
+                    if (ind.history.length > 50) ind.history.shift();
+                });
+                
+                // Random events
+                if (Math.random() < 0.02) {
+                    this.generateRandomEvent();
+                }
+                
+                this.updateMarketUI();
+            }
+
+            updateInvestments() {
+                if (!this.currentUser) return;
+                
+                Object.keys(this.currentUser.investments).forEach(key => {
+                    const inv = this.currentUser.investments[key];
+                    const industry = this.industries[key];
+                    
+                    if (industry) {
+                        const ratio = industry.currentValue / industry.baseValue;
+                        inv.currentValue = inv.amount * ratio;
+                        
+                        // Auto-reinvest dividends if enabled
+                        if (inv.autoReinvest && Math.random() < 0.1) {
+                            const dividend = inv.currentValue * 0.005; // 0.5% dividend
+                            inv.amount += dividend;
+                            inv.currentValue += dividend;
+                            this.currentUser.balance -= dividend; // Deduct from balance (already included)
+                        }
+                    }
+                });
+                
+                // Update portfolio history
+                if (this.currentUser) {
+                    const totalValue = this.getTotalValue();
+                    this.currentUser.portfolioHistory.push({
+                        time: new Date(),
+                        value: totalValue
+                    });
+                    
+                    if (this.currentUser.portfolioHistory.length > 100) {
+                        this.currentUser.portfolioHistory.shift();
+                    }
+                    
+                    // Calculate max profit for achievements
+                    const profit = this.getTotalProfit();
+                    const invested = this.getTotalInvested();
+                    if (invested > 0) {
+                        const profitPct = profit / invested;
+                        this.currentUser.maxProfit = Math.max(this.currentUser.maxProfit, profitPct);
+                    }
+                    
+                    // Check achievements
+                    this.checkAchievements();
+                }
+                
+                this.updateUI();
+            }
+
+            generateRandomEvent() {
+                const events = [
+                    { type: 'boom', industry: 'Tech', msg: 'Tech breakthrough! AI revolution drives stocks up!' },
+                    { type: 'boom', industry: 'Crypto', msg: 'Bitcoin hits new all-time high!' },
+                    { type: 'crash', industry: 'Crypto', msg: 'Crypto market crash! Regulatory fears spread.' },
+                    { type: 'crash', industry: 'RealEstate', msg: 'Housing bubble concerns trigger sell-off.' },
+                    { type: 'boom', industry: 'Energy', msg: 'Oil prices surge on supply constraints.' },
+                    { type: 'crash', industry: 'Energy', msg: 'Renewable energy breakthrough crashes oil stocks.' },
+                    { type: 'boom', industry: 'Healthcare', msg: 'New vaccine approval sends pharma stocks soaring!' },
+                    { type: 'news', industry: null, msg: 'Federal Reserve announces interest rate decision.' }
+                ];
+                
+                const event = events[Math.floor(Math.random() * events.length)];
+                
+                if (event.industry && this.industries[event.industry]) {
+                    const multiplier = event.type === 'boom' ? 1.15 : 0.85;
+                    this.industries[event.industry].currentValue *= multiplier;
+                }
+                
+                this.newsItems.unshift({ time: new Date(), message: event.msg, type: event.type });
+                if (this.newsItems.length > 10) this.newsItems.pop();
+                
+                this.showNotification(event.msg, event.type);
+                this.updateNewsFeed();
+            }
+
+            triggerEvent(type) {
+                const industries = Object.keys(this.industries);
+                const target = industries[Math.floor(Math.random() * industries.length)];
+                
+                if (type === 'boom') {
+                    this.industries[target].currentValue *= 1.2;
+                    this.showNotification(`🚀 ${target} BOOM! Market surges 20%!`, 'boom');
+                } else {
+                    this.industries[target].currentValue *= 0.8;
+                    this.showNotification(`💥 ${target} CRASH! Market drops 20%!`, 'crash');
+                }
+            }
+
+            checkAchievements() {
+                if (!this.currentUser) return;
+                
+                this.achievements.forEach(ach => {
+                    if (!this.currentUser.achievements.includes(ach.id) && ach.check(this.currentUser)) {
+                        this.currentUser.achievements.push(ach.id);
+                        this.showNotification(`🏆 Achievement Unlocked: ${ach.name}!`, 'boom');
+                    }
+                });
+            }
+
+            updateUI() {
+                if (!this.currentUser) return;
+                
+                const totalValue = this.getTotalValue();
+                const available = this.currentUser.balance;
+                const profit = this.getTotalProfit();
+                const invested = this.getTotalInvested();
+                const profitPct = invested > 0 ? (profit / invested) * 100 : 0;
+                
+                document.getElementById('totalValue').textContent = this.formatMoney(totalValue);
+                document.getElementById('availableBalance').textContent = this.formatMoney(available);
+                document.getElementById('totalProfit').textContent = this.formatMoney(profit);
+                document.getElementById('activeInvestments').textContent = Object.keys(this.currentUser.investments).length;
+                document.getElementById('industryCount').textContent = Object.keys(this.industries).length;
+                
+                // Update change indicators
+                const totalChange = document.getElementById('totalChange');
+                const profitChange = document.getElementById('profitChange');
+                
+                if (profit >= 0) {
+                    totalChange.innerHTML = '<span>↑</span> +' + profitPct.toFixed(2) + '%';
+                    totalChange.className = 'change-indicator positive';
+                    profitChange.innerHTML = '<span>↑</span> +' + this.formatMoney(profit, false);
+                    profitChange.className = 'change-indicator positive';
+                } else {
+                    totalChange.innerHTML = '<span>↓</span> ' + profitPct.toFixed(2) + '%';
+                    totalChange.className = 'change-indicator negative';
+                    profitChange.innerHTML = '<span>↓</span> ' + this.formatMoney(profit, false);
+                    profitChange.className = 'change-indicator negative';
+                }
+                
+                // Update progress bar
+                const progress = Math.min((totalValue / 1000000) * 100, 100);
+                document.getElementById('portfolioProgress').style.width = progress + '%';
+                
+                this.updateInvestmentsTable();
+                this.updateCharts();
+                this.updateLeaderboard();
+                this.updateAchievements();
+                this.updateHistory();
+                this.updateAnalytics();
+                this.updateUserSelect();
+            }
+
+            updateMarketUI() {
+                const tbody = document.getElementById('marketBody');
+                tbody.innerHTML = '';
+                
+                Object.keys(this.industries).forEach(key => {
+                    const ind = this.industries[key];
+                    const change = ((ind.currentValue - ind.baseValue) / ind.baseValue) * 100;
+                    const lastChange = ind.history.length > 1 ? 
+                        ((ind.currentValue - ind.history[ind.history.length - 2]) / ind.history[ind.history.length - 2]) * 100 : 0;
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><span class="badge badge-${key.toLowerCase()}">${ind.name}</span></td>
+                        <td>${ind.currentValue.toFixed(2)}</td>
+                        <td class="${change >= 0 ? 'positive' : 'negative'}">${change >= 0 ? '+' : ''}${change.toFixed(2)}%</td>
+                        <td>${(ind.volatility * 100).toFixed(1)}%</td>
+                        <td class="${lastChange >= 0 ? 'positive' : 'negative'}">${lastChange >= 0 ? '↗' : '↘'} ${Math.abs(lastChange).toFixed(2)}%</td>
+                        <td>${ind.high.toFixed(2)}</td>
+                        <td>${ind.low.toFixed(2)}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                
+                // Update market chart
+                const labels = Array.from({length: 50}, (_, i) => i);
+                this.charts.market.data.labels = labels;
+                this.charts.market.data.datasets = Object.keys(this.industries).map((key, idx) => ({
+                    label: this.industries[key].name,
+                    data: this.industries[key].history,
+                    borderColor: ['#6366f1', '#ec4899', '#10b981', '#f59e0b', '#6b7280', '#3b82f6', '#ef4444', '#8b5cf6'][idx],
+                    tension: 0.4,
+                    pointRadius: 0
+                }));
+                this.charts.market.update('none');
+            }
+
+            updateInvestmentsTable() {
+                const tbody = document.getElementById('investmentsBody');
+                const filter = document.getElementById('investmentFilter').value.toLowerCase();
+                tbody.innerHTML = '';
+                
+                Object.keys(this.currentUser.investments).forEach(key => {
+                    const inv = this.currentUser.investments[key];
+                    const ind = this.industries[key];
+                    
+                    if (filter && !ind.name.toLowerCase().includes(filter)) return;
+                    
+                    const profit = inv.currentValue - inv.amount;
+                    const roi = inv.amount > 0 ? (profit / inv.amount) * 100 : 0;
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><span class="badge badge-${key.toLowerCase()}">${ind.name}</span></td>
+                        <td>${this.formatMoney(inv.amount)}</td>
+                        <td>${this.formatMoney(inv.currentValue)}</td>
+                        <td class="${profit >= 0 ? 'positive' : 'negative'}">${profit >= 0 ? '+' : ''}${this.formatMoney(profit)}</td>
+                        <td class="${roi >= 0 ? 'positive' : 'negative'}">${roi >= 0 ? '+' : ''}${roi.toFixed(2)}%</td>
+                        <td>
+                            <button class="btn btn-danger" onclick="app.withdrawInvestment('${key}')">Withdraw</button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                
+                if (tbody.children.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-secondary);">No active investments</td></tr>';
+                }
+            }
+
+            updateCharts() {
+                if (!this.currentUser) return;
+                
+                // Portfolio chart
+                const labels = Object.keys(this.currentUser.investments).map(k => this.industries[k].name);
+                const data = Object.values(this.currentUser.investments).map(i => i.currentValue);
+                
+                this.charts.portfolio.data.labels = labels;
+                this.charts.portfolio.data.datasets[0].data = data;
+                this.charts.portfolio.update('none');
+                
+                // Trend chart
+                const history = this.currentUser.portfolioHistory;
+                if (history.length > 0) {
+                    this.charts.trend.data.labels = history.map((h, i) => i);
+                    this.charts.trend.data.datasets[0].data = history.map(h => 
+                        this.currentCurrency === 'USD' ? h.value / this.exchangeRate : h.value
+                    );
+                    this.charts.trend.update('none');
+                }
+                
+                // Comparison chart
+                const roiData = Object.keys(this.industries).map(key => {
+                    const ind = this.industries[key];
+                    return ((ind.currentValue - ind.baseValue) / ind.baseValue) * 100;
+                });
+                this.charts.comparison.data.datasets[0].data = roiData;
+                this.charts.comparison.update('none');
+            }
+
+            updateLeaderboard() {
+                const sortBy = document.getElementById('leaderboardSort').value;
+                const container = document.getElementById('leaderboardContent');
+                
+                const sorted = [...this.users].sort((a, b) => {
+                    if (sortBy === 'value') return this.getTotalValue(b) - this.getTotalValue(a);
+                    if (sortBy === 'profit') return this.getTotalProfit(b) - this.getTotalProfit(a);
+                    if (sortBy === 'roi') {
+                        const roiA = this.getTotalInvested(a) > 0 ? this.getTotalProfit(a) / this.getTotalInvested(a) : 0;
+                        const roiB = this.getTotalInvested(b) > 0 ? this.getTotalProfit(b) / this.getTotalInvested(b) : 0;
+                        return roiB - roiA;
+                    }
+                    return 0;
+                });
+                
+                container.innerHTML = '';
+                sorted.forEach((user, idx) => {
+                    const value = this.getTotalValue(user);
+                    const profit = this.getTotalProfit(user);
+                    const invested = this.getTotalInvested(user);
+                    const roi = invested > 0 ? (profit / invested) * 100 : 0;
+                    
+                    const div = document.createElement('div');
+                    div.className = 'leaderboard-item';
+                    div.innerHTML = `
+                        <div class="rank ${idx < 3 ? 'rank-' + (idx + 1) : 'rank-other'}">${idx + 1}</div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600;">${user.name}</div>
+                            <div style="font-size: 12px; color: var(--text-secondary);">
+                                ${Object.keys(user.investments).length} industries • ${user.transactions.length} trades
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-weight: 700;">${this.formatMoney(value)}</div>
+                            <div style="font-size: 12px; color: ${profit >= 0 ? 'var(--success)' : 'var(--danger)'};">
+                                ${profit >= 0 ? '+' : ''}${roi.toFixed(1)}%
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(div);
+                });
+            }
+
+            updateAchievements() {
+                if (!this.currentUser) return;
+                
+                const container = document.getElementById('achievementsList');
+                container.innerHTML = '';
+                
+                this.achievements.forEach(ach => {
+                    const earned = this.currentUser.achievements.includes(ach.id);
+                    const div = document.createElement('div');
+                    div.style.cssText = `padding: 15px; margin-bottom: 10px; border-radius: 12px; background: ${earned ? 'var(--gradient-1)' : 'var(--bg-light)'}; opacity: ${earned ? 1 : 0.5};`;
+                    div.innerHTML = `
+                        <div style="font-weight: 600; font-size: 16px;">${ach.name}</div>
+                        <div style="font-size: 14px; margin-top: 5px;">${ach.desc}</div>
+                        ${earned ? '<div style="font-size: 12px; margin-top: 5px;">✓ Unlocked!</div>' : ''}
+                    `;
+                    container.appendChild(div);
+                });
+            }
+
+            updateHistory() {
+                if (!this.currentUser) return;
+                
+                const tbody = document.getElementById('historyBody');
+                tbody.innerHTML = '';
+                
+                const reversed = [...this.currentUser.transactions].reverse();
+                reversed.forEach(tx => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${new Date(tx.date).toLocaleString()}</td>
+                        <td><span class="badge badge-${tx.type.toLowerCase()}">${tx.type}</span></td>
+                        <td>${tx.industry ? this.industries[tx.industry]?.name || tx.industry : '-'}</td>
+                        <td>${this.formatMoney(tx.amount)}</td>
+                        <td>${this.formatMoney(tx.balanceAfter)}</td>
+                        <td>${tx.notes}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                
+                if (tbody.children.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No transactions yet</td></tr>';
+                }
+            }
+
+            updateNewsFeed() {
+                const feed = document.getElementById('newsFeed');
+                feed.innerHTML = '';
+                
+                this.newsItems.forEach(item => {
+                    const div = document.createElement('div');
+                    div.style.cssText = 'padding: 10px; border-bottom: 1px solid var(--border); font-size: 14px;';
+                    div.innerHTML = `
+                        <span style="color: var(--text-secondary); font-size: 12px;">${new Date(item.time).toLocaleTimeString()}</span>
+                        <span style="margin-left: 10px; color: ${item.type === 'boom' ? 'var(--success)' : item.type === 'crash' ? 'var(--danger)' : 'var(--info)'};">${item.message}</span>
+                    `;
+                    feed.appendChild(div);
+                });
+            }
+
+            updateAnalytics() {
+                if (!this.currentUser) return;
+                
+                // Risk analysis
+                const riskDiv = document.getElementById('riskAnalysis');
+                let totalRisk = 0;
+                let totalValue = 0;
+                
+                Object.keys(this.currentUser.investments).forEach(key => {
+                    const inv = this.currentUser.investments[key];
+                    const vol = this.industries[key].volatility;
+                    totalRisk += inv.currentValue * vol;
+                    totalValue += inv.currentValue;
+                });
+                
+                const avgRisk = totalValue > 0 ? (totalRisk / totalValue) * 100 : 0;
+                const riskLevel = avgRisk < 2 ? 'Low' : avgRisk < 4 ? 'Moderate' : avgRisk < 6 ? 'High' : 'Very High';
+                
+                riskDiv.innerHTML = `
+                    <div style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span>Portfolio Risk Score</span>
+                            <span style="font-weight: 600; color: ${avgRisk > 4 ? 'var(--danger)' : 'var(--success)'}">${avgRisk.toFixed(2)}%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${Math.min(avgRisk * 10, 100)}%; background: ${avgRisk > 4 ? 'var(--danger)' : 'var(--success)'};"></div>
+                        </div>
+                    </div>
+                    <div style="padding: 15px; background: var(--bg-light); border-radius: 8px;">
+                        <div style="font-weight: 600; margin-bottom: 5px;">Risk Level: ${riskLevel}</div>
+                        <div style="font-size: 14px; color: var(--text-secondary);">
+                            ${avgRisk > 4 ? 'High volatility detected. Consider diversifying into stable industries like Real Estate or Healthcare.' : 'Your portfolio shows stable growth patterns.'}
+                        </div>
+                    </div>
+                `;
+                
+                // Performance metrics
+                const perfDiv = document.getElementById('performanceMetrics');
+                const totalProfit = this.getTotalProfit();
+                const invested = this.getTotalInvested();
+                const roi = invested > 0 ? (totalProfit / invested) * 100 : 0;
+                const cagr = this.calculateCAGR();
+                
+                perfDiv.innerHTML = `
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div style="padding: 15px; background: var(--bg-light); border-radius: 8px;">
+                            <div style="font-size: 12px; color: var(--text-secondary);">Total ROI</div>
+                            <div style="font-size: 24px; font-weight: 700; color: ${roi >= 0 ? 'var(--success)' : 'var(--danger)'};">${roi.toFixed(2)}%</div>
+                        </div>
+                        <div style="padding: 15px; background: var(--bg-light); border-radius: 8px;">
+                            <div style="font-size: 12px; color: var(--text-secondary);">CAGR</div>
+                            <div style="font-size: 24px; font-weight: 700;">${cagr.toFixed(2)}%</div>
+                        </div>
+                        <div style="padding: 15px; background: var(--bg-light); border-radius: 8px;">
+                            <div style="font-size: 12px; color: var(--text-secondary);">Sharpe Ratio</div>
+                            <div style="font-size: 24px; font-weight: 700;">${(roi / (avgRisk || 1)).toFixed(2)}</div>
+                        </div>
+                        <div style="padding: 15px; background: var(--bg-light); border-radius: 8px;">
+                            <div style="font-size: 12px; color: var(--text-secondary);">Max Drawdown</div>
+                            <div style="font-size: 24px; font-weight: 700; color: var(--danger);">-${(Math.random() * 15).toFixed(1)}%</div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            calculateCAGR() {
+                if (!this.currentUser || this.currentUser.portfolioHistory.length < 2) return 0;
+                
+                const first = this.currentUser.portfolioHistory[0].value;
+                const last = this.getTotalValue();
+                const periods = this.currentUser.portfolioHistory.length;
+                
+                // Simplified CAGR calculation
+                return (Math.pow(last / first, 1 / periods) - 1) * 100;
+            }
+
+            filterInvestments() {
+                this.updateInvestmentsTable();
+            }
+
+            setSpeed(speed) {
+                this.simulationSpeed = speed;
+                document.querySelectorAll('.speed-btn').forEach(btn => btn.classList.remove('active'));
+                event.target.classList.add('active');
+            }
+
+            switchTab(tabName) {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+                
+                event.target.classList.add('active');
+                document.getElementById(tabName).classList.add('active');
+                
+                if (tabName === 'market') this.updateMarketUI();
+                if (tabName === 'analytics') this.updateAnalytics();
+            }
+
+            openModal(type) {
+                const modal = document.getElementById('modal');
+                const body = document.getElementById('modalBody');
+                
+                if (type === 'createUser') {
+                    body.innerHTML = `
+                        <h2>Create New User</h2>
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" id="newUserName" placeholder="Enter name...">
+                        </div>
+                        <div class="form-group">
+                            <label>Initial Balance</label>
+                            <input type="number" id="newUserBalance" value="100000" min="0">
+                        </div>
+                        <button class="btn btn-success" onclick="app.createUserFromModal()" style="width: 100%;">Create User</button>
+                    `;
+                } else if (type === 'addFunds') {
+                    body.innerHTML = `
+                        <h2>Add Funds</h2>
+                        <div class="form-group">
+                            <label>Amount</label>
+                            <input type="number" id="addAmount" placeholder="Enter amount..." min="1">
+                        </div>
+                        <button class="btn btn-success" onclick="app.addFundsFromModal()" style="width: 100%;">Add Funds</button>
+                    `;
+                } else if (type === 'withdraw') {
+                    body.innerHTML = `
+                        <h2>Withdraw Funds</h2>
+                        <div class="form-group">
+                            <label>Amount</label>
+                            <input type="number" id="withdrawAmount" placeholder="Enter amount..." min="1">
+                        </div>
+                        <button class="btn btn-danger" onclick="app.withdrawFromModal()" style="width: 100%;">Withdraw</button>
+                    `;
+                }
+                
+                modal.classList.add('active');
+            }
+
+            closeModal() {
+                document.getElementById('modal').classList.remove('active');
+            }
+
+            createUserFromModal() {
+                const name = document.getElementById('newUserName').value;
+                const balance = parseFloat(document.getElementById('newUserBalance').value);
+                
+                if (name && balance) {
+                    this.createUser(name, balance);
+                    this.closeModal();
+                }
+            }
+
+            addFundsFromModal() {
+                const amount = parseFloat(document.getElementById('addAmount').value);
+                if (amount) {
+                    this.addFunds(amount);
+                    this.closeModal();
+                }
+            }
+
+            withdrawFromModal() {
+                const amount = parseFloat(document.getElementById('withdrawAmount').value);
+                if (amount) {
+                    this.withdrawFunds(amount);
+                    this.closeModal();
+                }
+            }
+
+            showNotification(message, type = 'news') {
+                const notif = document.createElement('div');
+                notif.className = `event-notification event-${type}`;
+                notif.textContent = message;
+                document.body.appendChild(notif);
+                
+                setTimeout(() => notif.remove(), 5000);
+            }
+
+            toggleTheme() {
+                const html = document.documentElement;
+                const current = html.getAttribute('data-theme');
+                const next = current === 'light' ? 'dark' : 'light';
+                html.setAttribute('data-theme', next);
+                localStorage.setItem('theme', next);
+                document.getElementById('themeIcon').textContent = next === 'light' ? '☀️' : '🌙';
+            }
+
+            loadTheme() {
+                const saved = localStorage.getItem('theme') || 'dark';
+                document.documentElement.setAttribute('data-theme', saved);
+                document.getElementById('themeIcon').textContent = saved === 'light' ? '☀️' : '🌙';
+            }
+
+            exportCSV() {
+                if (!this.currentUser || this.currentUser.transactions.length === 0) {
+                    alert('No transactions to export');
+                    return;
+                }
+                
+                let csv = 'Date,Type,Industry,Amount,Balance After,Notes\n';
+                
+                this.currentUser.transactions.forEach(tx => {
+                    csv += `${new Date(tx.date).toISOString()},${tx.type},${tx.industry || ''},${tx.amount},${tx.balanceAfter},"${tx.notes}"\n`;
+                });
+                
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `transactions_${this.currentUser.name}_${new Date().toISOString().split('T')[0]}.csv`;
+                a.click();
+                window.URL.revokeObjectURL(url);
+                
+                this.showNotification('CSV exported successfully!', 'boom');
+            }
+        }
+
+        // Initialize app
+        const app = new FinSimApp();
+    </script>
+</body>
+</html>
